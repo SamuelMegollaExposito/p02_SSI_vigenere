@@ -1,0 +1,5 @@
+# Ejecutables compilados
+main
+vigenere
+*.exe
+*.o

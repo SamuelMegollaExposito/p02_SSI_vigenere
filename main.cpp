@@ -1,8 +1,19 @@
+/**
+ * @file main.cpp
+ * @brief Práctica 2 de SSI: cifrado de Vigenère.
+ * @details Cifra y descifra un mensaje con una clave usando el alfabeto inglés (A-Z).
+ * @author Samuel Megolla Expósito
+ */
+
 #include <iostream>
 #include <string>
 #include <cctype>
 
-// Quitar tildes (UTF-8 → ASCII)
+/**
+ * @brief Sustituye las vocales con tilde por su mayúscula sin tilde.
+ * @param texto Texto en UTF-8.
+ * @return Texto sin tildes. La ñ y la ü no se modifican.
+ */
 std::string quitarTildes(const std::string& texto) {
   std::string res = texto;
   for (size_t i = 0; i < res.size(); ++i) {
@@ -20,17 +31,32 @@ std::string quitarTildes(const std::string& texto) {
   return res;
 }
 
-// Metodo para agrupar el texto por letras en la clave
-std::string agruparPorClave(const std::string& texto, size_t tam_clave) {
-  std::string limpio;
-  std::string resultado;
-
-  // 1. Quitamos espacios
+/**
+ * @brief Conserva solo las letras (A-Z, a-z) de un texto.
+ * @param texto Texto original.
+ * @return Texto sin espacios, números ni signos.
+ */
+std::string soloLetras(const std::string& texto) {
+  std::string letras;
   for (char c : texto) {
       if (std::isalpha(static_cast<unsigned char>(c))) {
-        limpio += c;
+        letras += c;
       }
   }
+  return letras;
+}
+
+/**
+ * @brief Agrupa las letras de un texto en bloques del tamaño de la clave.
+ * @param texto Texto a agrupar.
+ * @param tam_clave Número de letras por bloque.
+ * @return Letras del texto en bloques separados por espacios.
+ */
+std::string agruparPorClave(const std::string& texto, size_t tam_clave) {
+  std::string resultado;
+
+  // 1. Quitamos todo lo que no sean letras
+  std::string limpio = soloLetras(texto);
 
   // 2. Agrupamos cada tam_clave letras
   for (size_t i = 0; i < limpio.size(); ++i) {
@@ -44,8 +70,12 @@ std::string agruparPorClave(const std::string& texto, size_t tam_clave) {
 }
 
 
-
-// Cifrado
+/**
+ * @brief Cifra un mensaje: C = (M + K) mod 26.
+ * @param mensaje Mensaje original.
+ * @param clave Clave formada solo por letras y no vacía.
+ * @return Mensaje cifrado en mayúsculas. Lo que no son letras se copia sin cambios.
+ */
 std::string cifrarVigenere(const std::string& mensaje, const std::string& clave) {
   std::string cifrado;
   int r = clave.size();
@@ -66,7 +96,12 @@ std::string cifrarVigenere(const std::string& mensaje, const std::string& clave)
   return cifrado;
 }
 
-// Descifrado
+/**
+ * @brief Descifra un mensaje: M = (C - K) mod 26.
+ * @param cifrado Mensaje cifrado.
+ * @param clave Clave usada para cifrar, solo con letras y no vacía.
+ * @return Mensaje descifrado en mayúsculas.
+ */
 std::string descifrarVigenere(const std::string& cifrado, const std::string& clave) {
   std::string mensaje;
   int r = clave.size();
@@ -87,6 +122,10 @@ std::string descifrarVigenere(const std::string& cifrado, const std::string& cla
   return mensaje;
 }
 
+/**
+ * @brief Pide un mensaje y una clave, y muestra el cifrado y el descifrado.
+ * @return 0 si todo es correcto, 1 si la clave no contiene ninguna letra.
+ */
 int main() {
   std::string mensaje, clave;
 
@@ -97,7 +136,12 @@ int main() {
   std::getline(std::cin, clave);
 
   mensaje = quitarTildes(mensaje);
-  clave   = quitarTildes(clave);
+  clave   = soloLetras(quitarTildes(clave));
+
+  if (clave.empty()) {
+    std::cerr << "Error: la clave debe contener al menos una letra" << std::endl;
+    return 1;
+  }
 
   std::string cifrado = cifrarVigenere(mensaje, clave);
   std::string descifrado = descifrarVigenere(cifrado, clave);
